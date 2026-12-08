@@ -2,222 +2,197 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Extract selectable text from PDF files and export it to CSV with YKR Labs.">
-<title>YKR Labs | PDF to CSV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image to PDF Converter | YKR Toolkit</title>
+<meta name="description" content="Free image to PDF converter. Combine images into a PDF instantly.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#f8fafc}
-header{text-align:center;padding:35px 15px}
-.logo{font-size:30px;font-weight:bold;color:#60a5fa}
-p{color:#aab4cc;line-height:1.6}
-main{max-width:850px;margin:auto;padding:20px}
-.card{background:#151d32;padding:25px;border-radius:16px;margin-bottom:20px}
-h1{font-size:28px}
-.upload{border:2px dashed #526180;padding:30px;text-align:center;border-radius:12px}
-button{background:#2563eb;color:white;border:0;padding:13px 20px;border-radius:9px;cursor:pointer;margin:5px}
-button:disabled{opacity:.5;cursor:not-allowed}
-input{max-width:100%;margin:15px 0}
-#status{margin:15px 0;color:#93c5fd}
-.table-wrap{overflow:auto;max-height:400px}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-td,th{padding:10px;border-bottom:1px solid #303a50;text-align:left;overflow-wrap:anywhere}
-footer{text-align:center;padding:30px;color:#94a3b8}
-.small{font-size:13px}
+body{margin:0;background:#f5f7fb;color:#101828;font:16px Arial,sans-serif}
+header{background:#fff;padding:20px;border-bottom:1px solid #ddd;font-weight:bold;font-size:22px}
+header span{color:#5546e8}
+main{max-width:900px;margin:35px auto;padding:16px}
+.hero{text-align:center;margin-bottom:25px}
+.hero h1{font-size:40px;margin-bottom:10px}
+.hero p{color:#667085}
+.card{background:white;padding:25px;border-radius:18px;border:1px solid #e4e7ec}
+.drop{border:2px dashed #aaaaff;border-radius:15px;padding:35px;text-align:center;background:#fafaff}
+button,.upload{background:#5546e8;color:white;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;cursor:pointer;display:inline-block}
+button:disabled{opacity:.4}
+input[type=file]{display:none}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.settings label{font-size:13px;color:#667085}
+.settings input,.settings select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.tile{border:1px solid #ddd;border-radius:12px;overflow:hidden;padding:8px}
+.tile img{width:100%;height:140px;object-fit:contain;background:#f3f3f3}
+.tile p{font-size:12px;overflow:hidden}
+.tile button{padding:7px;margin:2px;font-size:12px}
+.convert{margin-top:25px;width:100%;font-size:16px}
+#status{margin-top:15px;color:#067647}
+footer{text-align:center;padding:30px;color:#667085}
+@media(max-width:600px){.settings{grid-template-columns:1fr 1fr}.hero h1{font-size:30px}.card{padding:14px}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">YKR Labs</div>
-<p>Simple tools. Smarter work.</p>
-</header>
+<header>YKR <span>Toolkit</span></header>
 <main>
-<section class="card">
-<h1>PDF to CSV Converter</h1>
-<p>Extract selectable text from PDF files and export it to CSV.</p>
-<div class="upload">
-<input type="file" id="file" accept=".pdf,application/pdf">
-<br>
-<button id="convert">Extract PDF Text</button>
-<div id="status" role="status" aria-live="polite">
-Choose a PDF to begin.
-</div>
-<p class="small">Files are processed in your browser and are not uploaded by this page.</p>
-</div>
+<section class="hero">
+<h1>Image to PDF Converter</h1>
+<p>Convert multiple JPG, PNG and WebP images into one PDF for free.</p>
 </section>
+
 <section class="card">
-<h2>Preview</h2>
-<div id="preview">Your extracted text will appear here.</div>
-<button id="download" disabled>Download CSV</button>
+<div class="drop">
+<h2>📷 Convert Images into PDF</h2>
+<p>Select images from your device</p>
+<label class="upload" for="files">Choose Images</label>
+<input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+</div>
+
+<div class="toolbar">
+<button onclick="document.getElementById('files').click()">＋ Add Images</button>
+<button onclick="clearImages()" style="background:#e5484d">Clear All</button>
+<span id="count">0 images selected</span>
+</div>
+
+<div class="settings">
+<div><label>PDF Filename</label><input id="filename" value="My PDF"></div>
+<div><label>Paper Size</label><select id="paper"><option value="a4">A4</option><option value="letter">Letter</option></select></div>
+<div><label>Orientation</label><select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+</div>
+
+<div class="grid" id="preview"></div>
+<button class="convert" id="convert" onclick="convertPDF()" disabled>⬇ Create & Download PDF</button>
+<p id="status"></p>
+<p style="font-size:13px;color:#667085">🔒 Your images are processed in your browser and are not uploaded.</p>
+</section>
+
+<section style="background:white;padding:24px;border-radius:15px;margin-top:25px">
+<h2>How to Convert Images to PDF</h2>
+<p><b>1.</b> Select images from your phone or computer.</p>
+<p><b>2.</b> Arrange images in the order you want.</p>
+<p><b>3.</b> Choose PDF settings.</p>
+<p><b>4.</b> Click Create PDF and download your file.</p>
 </section>
 </main>
-<footer>© 2026 YKR Labs</footer>
+<footer>© <span id="year"></span> YKR Toolkit · Free Online Tools</footer>
 
-<script type="module">
-import * as pdfjsLib from
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
+<script>
+let images=[];
+document.getElementById("year").textContent=new Date().getFullYear();
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+document.getElementById("files").addEventListener("change",function(){
+ for(const file of this.files){
+  if(file.type.startsWith("image/")){
+   images.push({file:file,url:URL.createObjectURL(file)});
+  }
+ }
+ this.value="";
+ render();
+});
 
-let rows = [];
-
-const fileInput = document.getElementById("file");
-const status = document.getElementById("status");
-const preview = document.getElementById("preview");
-const convert = document.getElementById("convert");
-const download = document.getElementById("download");
-
-function csvCell(value) {
-  let text = String(value ?? "");
-  // Prevent spreadsheet formula execution.
-  if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
-  return '"' + text.replace(/"/g, '""') + '"';
+function render(){
+ const box=document.getElementById("preview");
+ box.innerHTML="";
+ images.forEach((item,index)=>{
+  const div=document.createElement("div");
+  div.className="tile";
+  const img=document.createElement("img");
+  img.src=item.url;
+  const name=document.createElement("p");
+  name.textContent=(index+1)+". "+item.file.name;
+  const up=document.createElement("button");
+  up.textContent="↑";
+  up.disabled=index===0;
+  up.onclick=()=>move(index,-1);
+  const down=document.createElement("button");
+  down.textContent="↓";
+  down.disabled=index===images.length-1;
+  down.onclick=()=>move(index,1);
+  const del=document.createElement("button");
+  del.textContent="✕";
+  del.style.background="#e5484d";
+  del.onclick=()=>removeImage(index);
+  div.append(img,name,up,down,del);
+  box.appendChild(div);
+ });
+ document.getElementById("count").textContent=images.length+" images selected";
+ document.getElementById("convert").disabled=images.length===0;
 }
 
-function makeLines(items) {
-  const groups = [];
-
-  for (const item of items) {
-    if (!item.str || !item.str.trim()) continue;
-
-    const y = item.transform[5];
-    let group = groups.find(g => Math.abs(g.y - y) < 2);
-
-    if (!group) {
-      group = { y, items: [] };
-      groups.push(group);
-    }
-
-    group.items.push(item);
-  }
-
-  groups.sort((a, b) => b.y - a.y);
-
-  return groups.map(group => {
-    group.items.sort((a, b) => a.transform[4] - b.transform[4]);
-    return group.items.map(x => x.str).join(" ").trim();
-  }).filter(Boolean);
+function move(i,d){
+ const j=i+d;
+ if(j<0||j>=images.length)return;
+ [images[i],images[j]]=[images[j],images[i]];
+ render();
 }
 
-convert.onclick = async () => {
-  const file = fileInput.files[0];
+function removeImage(i){
+ URL.revokeObjectURL(images[i].url);
+ images.splice(i,1);
+ render();
+}
 
-  rows = [];
-  download.disabled = true;
-  preview.textContent = "No extracted content yet.";
+function clearImages(){
+ images.forEach(x=>URL.revokeObjectURL(x.url));
+ images=[];
+ render();
+ document.getElementById("status").textContent="";
+}
 
-  if (!file) {
-    status.textContent = "Please select a PDF file.";
-    return;
+function loadImage(url){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=reject;
+  img.src=url;
+ });
+}
+
+async function convertPDF(){
+ if(!images.length)return;
+ if(!window.jspdf){alert("Please check your internet connection and refresh.");return;}
+ const button=document.getElementById("convert");
+ button.disabled=true;
+ document.getElementById("status").textContent="Creating PDF...";
+ try{
+  const {jsPDF}=window.jspdf;
+  const paper=document.getElementById("paper").value;
+  const orientation=document.getElementById("orientation").value;
+  const pdf=new jsPDF({orientation:orientation,unit:"mm",format:paper});
+  for(let i=0;i<images.length;i++){
+   if(i>0)pdf.addPage(paper,orientation);
+   const img=await loadImage(images[i].url);
+   const pageW=pdf.internal.pageSize.getWidth();
+   const pageH=pdf.internal.pageSize.getHeight();
+   const margin=10;
+   const ratio=Math.min((pageW-2*margin)/img.width,(pageH-2*margin)/img.height);
+   const w=img.width*ratio;
+   const h=img.height*ratio;
+   const x=(pageW-w)/2;
+   const y=(pageH-h)/2;
+   const canvas=document.createElement("canvas");
+   canvas.width=img.width;
+   canvas.height=img.height;
+   const ctx=canvas.getContext("2d");
+   ctx.fillStyle="#fff";
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,0,0);
+   pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",x,y,w,h);
+   document.getElementById("status").textContent="Processing page "+(i+1)+" of "+images.length;
   }
-
-  if (!file.name.toLowerCase().endsWith(".pdf")) {
-    status.textContent = "Please choose a PDF file.";
-    return;
-  }
-
-  if (file.size > 20 * 1024 * 1024) {
-    status.textContent = "File exceeds the 20 MB limit.";
-    return;
-  }
-
-  if (file.size === 0) {
-    status.textContent = "The selected file is empty.";
-    return;
-  }
-
-  convert.disabled = true;
-  status.textContent = "Processing PDF...";
-  preview.textContent = "";
-
-  try {
-    const pdf = await pdfjsLib.getDocument({
-      data: await file.arrayBuffer()
-    }).promise;
-
-    if (pdf.numPages > 200) {
-      throw new Error("PDF exceeds the 200-page limit.");
-    }
-
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const page = await pdf.getPage(p);
-      const content = await page.getTextContent();
-      const lines = makeLines(content.items);
-
-      for (const line of lines) {
-        rows.push([p, line]);
-      }
-    }
-
-    if (!rows.length) {
-      status.textContent =
-        "No selectable text found. This may be a scanned PDF; OCR is not supported yet.";
-      preview.textContent = "No text extracted.";
-      return;
-    }
-
-    const wrap = document.createElement("div");
-    wrap.className = "table-wrap";
-
-    const table = document.createElement("table");
-    const head = document.createElement("thead");
-    head.innerHTML = "<tr><th>Page</th><th>Extracted text</th></tr>";
-    table.appendChild(head);
-
-    const body = document.createElement("tbody");
-
-    rows.slice(0, 100).forEach(row => {
-      const tr = document.createElement("tr");
-
-      row.forEach(value => {
-        const td = document.createElement("td");
-        td.textContent = value;
-        tr.appendChild(td);
-      });
-
-      body.appendChild(tr);
-    });
-
-    table.appendChild(body);
-    wrap.appendChild(table);
-    preview.replaceChildren(wrap);
-
-    download.disabled = false;
-    status.textContent =
-      `Extracted ${rows.length} text lines from ${pdf.numPages} pages.`;
-  } catch (error) {
-    console.error(error);
-    status.textContent =
-      error.message || "Could not process this PDF. Try another file.";
-  } finally {
-    convert.disabled = false;
-  }
-};
-
-download.onclick = () => {
-  if (!rows.length) return;
-
-  const csv = [
-    ["Page", "Extracted text"],
-    ...rows
-  ].map(row => row.map(csvCell).join(",")).join("\r\n");
-
-  const blob = new Blob(["\uFEFF" + csv], {
-    type: "text/csv;charset=utf-8"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-
-  a.href = url;
-  a.download = "ykr-extracted.csv";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-};
+  let name=document.getElementById("filename").value.trim()||"My PDF";
+  if(!name.toLowerCase().endsWith(".pdf"))name+=".pdf";
+  pdf.save(name);
+  document.getElementById("status").textContent="PDF created successfully!";
+ }catch(e){
+  document.getElementById("status").textContent="Error creating PDF. Please try again.";
+ }finally{
+  button.disabled=images.length===0;
+ }
+}
 </script>
 </body>
 </html>
